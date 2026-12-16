@@ -10,7 +10,7 @@ touch drivers (GSL3680, EDT-M06, FT5x06) and I2C bus recovery. Display models su
   or backlight controller), then the video stream out of frame buffers in PSRAM; it needs `esp_ldo` for the DSI PHY.
 - With 2-3 `frame_buffers` the display scans out of one buffer while LVGL or a video writer draws into another
   (scanout interface); the buffers flip at the frame end.
-- `lvgl` (the lvgl topic [dev-lvgl_9.5](https://github.com/p1ngb4ck/dev-lvgl_9.5)) renders straight into those
+- `lvgl` (the lvgl topic [esphome-lvgl](https://github.com/p1ngb4ck/esphome-lvgl)) renders straight into those
   frame buffers.
 - The touch drivers (`gsl3680`, `ft5x06`, `ft63x6`) and `i2c` bus recovery work on every chip.
 - This repo owns `display`, `mipi`, `mipi_dsi`, `i2c`, `touchscreen`, `ft5x06`, `ft63x6`, `gsl3680`.
@@ -18,14 +18,14 @@ touch drivers (GSL3680, EDT-M06, FT5x06) and I2C bus recovery. Display models su
 ## Quick start
 Chips: ESP32-P4
 Needs: [esphome-storage-drivers](https://github.com/p1ngb4ck/esphome-storage-drivers) (`esp_ldo`),
-[dev-lvgl_9.5](https://github.com/p1ngb4ck/dev-lvgl_9.5) (`lvgl`)
+[esphome-lvgl](https://github.com/p1ngb4ck/esphome-lvgl) (`lvgl`)
 ```yaml
 external_components:
   - source: github://p1ngb4ck/esphome-mipi-display@main
     components: [mipi, mipi_dsi, display, i2c, touchscreen, gsl3680]
   - source: github://p1ngb4ck/esphome-storage-drivers@main
     components: [esp_ldo]
-  - source: github://p1ngb4ck/dev-lvgl_9.5@main
+  - source: github://p1ngb4ck/esphome-lvgl@main
     components: [lvgl]
 esp_ldo:
   - {channel: 3, voltage: 2.5V}
@@ -82,7 +82,7 @@ Use your board's pins and your panel's model. Take these components only from he
   [pr/mipi-dsi-video-mode-only](https://github.com/p1ngb4ck/esphome-mipi-display/tree/pr/mipi-dsi-video-mode-only),
   [pr/mipi-i2c-init-writes](https://github.com/p1ngb4ck/esphome-mipi-display/tree/pr/mipi-i2c-init-writes).
 - Needed repos: [esphome-storage-drivers](https://github.com/p1ngb4ck/esphome-storage-drivers) (`esp_ldo`),
-  [dev-lvgl_9.5](https://github.com/p1ngb4ck/dev-lvgl_9.5) (`lvgl`, the lvgl topic).
+  [esphome-lvgl](https://github.com/p1ngb4ck/esphome-lvgl) (`lvgl`, the lvgl topic).
 - All topics together: `github://p1ngb4ck/esphome@dev`.
 
 ---
@@ -110,7 +110,7 @@ external_components:
     components: [mipi, mipi_dsi, display, touchscreen, ft5x06, ft63x6, gsl3680, i2c]
   - source: github://p1ngb4ck/esphome-storage-drivers@main
     components: [esp_ldo]
-  - source: github://p1ngb4ck/dev-lvgl_9.5@main
+  - source: github://p1ngb4ck/esphome-lvgl@main
     components: [lvgl]
 
 esp_ldo:
@@ -145,7 +145,7 @@ Use your board's pins and your panel's model. `mipi_dsi` depends on `esp_ldo`
 ([esphome-storage-drivers](https://github.com/p1ngb4ck/esphome-storage-drivers)) and `psram`.
 
 Needs: take `display`, `mipi`, `mipi_dsi`, `i2c`, `touchscreen`, `ft5x06`, `ft63x6` and `gsl3680` from this
-repository and `lvgl` from the lvgl topic [dev-lvgl_9.5](https://github.com/p1ngb4ck/dev-lvgl_9.5). Other topic repos
+repository and `lvgl` from the lvgl topic [esphome-lvgl](https://github.com/p1ngb4ck/esphome-lvgl). Other topic repos
 (esphome-esp-video, esphome-browser, esphome-emulator, esphome-remote-desktop, esphome-usb-drivers) carry no copies of
 these components; they name this repository as a dependency.
 
@@ -169,9 +169,9 @@ One branch per change; `main` contains every branch. Base: ESPHome `dev` at `994
 - `pr/mipi-dsi-rpi-7inch-v1` (ESP32-P4): mipi_dsi model `RPI-7INCH-V1`.
 - `pr/mipi-dsi-scanout` (ESP32-P4): mipi_dsi `frame_buffers` (up to 3), the frame buffers handed to a direct client
   and flipped at the frame end, the scanout interface; LVGL drawing straight into the frame buffers is the lvgl part,
-  in the lvgl topic [dev-lvgl_9.5](https://github.com/p1ngb4ck/dev-lvgl_9.5) (same branch name).
+  in the lvgl topic [esphome-lvgl](https://github.com/p1ngb4ck/esphome-lvgl) (same branch name).
 - `pr/lvgl-color-depth-32` (ESP32-P4): the display side of lvgl `color_depth: 32` (RGB888, 3 bytes per pixel); the
-  lvgl part is in [dev-lvgl_9.5](https://github.com/p1ngb4ck/dev-lvgl_9.5) (same branch name).
+  lvgl part is in [esphome-lvgl](https://github.com/p1ngb4ck/esphome-lvgl) (same branch name).
 - `pr/ft63x6-edt-m06` (all): ft63x6, touchscreen: EDT-M06 work-mode reads (`edt_read_variant`).
 - `pr/gsl3680` (all): gsl3680 touchscreen driver.
 - `pr/ft5x06-firmware-reads` (all): ft5x06 `firmware_reads`.
