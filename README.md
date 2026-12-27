@@ -12,21 +12,25 @@ touch drivers (GSL3680, EDT-M06, FT5x06) and I2C bus recovery. Display models su
   (scanout interface); the buffers flip at the frame end.
 - `lvgl` (the lvgl topic [esphome-lvgl](https://github.com/p1ngb4ck/esphome-lvgl)) renders straight into those
   frame buffers.
-- The touch drivers (`gsl3680`, `ft5x06`, `ft63x6`) and `i2c` bus recovery work on every chip.
-- This repo owns `display`, `mipi`, `mipi_dsi`, `i2c`, `touchscreen`, `ft5x06`, `ft63x6`, `gsl3680`.
+- The touch drivers (`gsl3680`, `ft5x06`, `ft63x6`) and `i2c` bus recovery work on every chip. A touchscreen is also an
+  input of `hid` (esphome-hid), for components that take touches as input.
+- This repo owns `display`, `mipi`, `mipi_dsi`, `mipi_dsi_model`, `i2c`, `touchscreen`, `ft5x06`, `ft63x6`, `gsl3680`.
 
 ## Quick start
 Chips: ESP32-P4
-Needs: [esphome-storage-drivers](https://github.com/p1ngb4ck/esphome-storage-drivers) (`esp_ldo`),
-[esphome-lvgl](https://github.com/p1ngb4ck/esphome-lvgl) (`lvgl`)
+Needs: [esphome-hid](https://github.com/p1ngb4ck/esphome-hid) (`hid`, for the touchscreen),
+[esphome-lvgl](https://github.com/p1ngb4ck/esphome-lvgl) (`lvgl`),
+[esphome-esp32-platform](https://github.com/p1ngb4ck/esphome-esp32-platform) (`esp32`, for `lvgl`)
 ```yaml
 external_components:
   - source: github://p1ngb4ck/esphome-mipi-display@main
     components: [mipi, mipi_dsi, display, i2c, touchscreen, gsl3680]
-  - source: github://p1ngb4ck/esphome-storage-drivers@main
-    components: [esp_ldo]
+  - source: github://p1ngb4ck/esphome-hid@main
+    components: [hid]
   - source: github://p1ngb4ck/esphome-lvgl@main
-    components: [lvgl]
+    components: [font, image, lvgl]
+  - source: github://p1ngb4ck/esphome-esp32-platform@main
+    components: [esp32]
 esp_ldo:
   - {channel: 3, voltage: 2.5V}
 i2c: {sda: GPIO7, scl: GPIO8}
@@ -52,20 +56,29 @@ Use your board's pins and your panel's model. Take these components only from he
 | [`continuous_clock`](CONFIGURATION.md#mipi_dsi-display) | DSI clock lane stays in high-speed mode | `false` |
 | [`read_registers`](CONFIGURATION.md#mipi_dsi-display) | `generic` mode: registers read back and logged | `[]` |
 | [`firmware_reads`](CONFIGURATION.md#touch) | ft5x06: touches as the controller's firmware reports them | `false` |
-| [`bus_recovery`](CONFIGURATION.md#touch) | i2c: recover a stuck bus before use | - |
+| [`boot_image`](CONFIGURATION.md#mipi_dsi-display) | a picture with progress while the device starts (needs our core) | - |
+| [`bus_recovery`](CONFIGURATION.md#touch) | i2c: recover a stuck bus before use | on |
+| [`nvs_namespace`](CONFIGURATION.md#i2c-bus-from-the-nvs) | i2c: pins and frequency from the internal NVS | - |
 
 ## Catalog
-- Components (folders on main; options):
-  [mipi](https://github.com/p1ngb4ck/esphome-mipi-display/tree/main/components/mipi),
-  [mipi_dsi](https://github.com/p1ngb4ck/esphome-mipi-display/tree/main/components/mipi_dsi),
-  [display](https://github.com/p1ngb4ck/esphome-mipi-display/tree/main/components/display)
-  ([options](CONFIGURATION.md#mipi_dsi-display));
-  [touchscreen](https://github.com/p1ngb4ck/esphome-mipi-display/tree/main/components/touchscreen),
-  [ft5x06](https://github.com/p1ngb4ck/esphome-mipi-display/tree/main/components/ft5x06),
-  [ft63x6](https://github.com/p1ngb4ck/esphome-mipi-display/tree/main/components/ft63x6),
-  [gsl3680](https://github.com/p1ngb4ck/esphome-mipi-display/tree/main/components/gsl3680),
-  [i2c](https://github.com/p1ngb4ck/esphome-mipi-display/tree/main/components/i2c)
-  ([options](CONFIGURATION.md#touch)).
+- Components (folders on main; [display options](CONFIGURATION.md#mipi_dsi-display),
+  [touch and i2c options](CONFIGURATION.md#touch)):
+  - [mipi](https://github.com/p1ngb4ck/esphome-mipi-display/tree/main/components/mipi): init sequences of the MIPI
+    displays, with I2C writes.
+  - [mipi_dsi](https://github.com/p1ngb4ck/esphome-mipi-display/tree/main/components/mipi_dsi): MIPI DSI displays and
+    their models.
+  - [mipi_dsi_model](https://github.com/p1ngb4ck/esphome-mipi-display/tree/main/components/mipi_dsi_model): gives a
+    `mipi_dsi` display its model as a block of its own ([options](CONFIGURATION.md#mipi_dsi_model)).
+  - [display](https://github.com/p1ngb4ck/esphome-mipi-display/tree/main/components/display): display base with the
+    scanout interface, size, rotation and backlight for the components that draw; `light` platform for the backlight
+    ([options](CONFIGURATION.md#display-light)).
+  - [touchscreen](https://github.com/p1ngb4ck/esphome-mipi-display/tree/main/components/touchscreen): touch base, hands
+    the touches to `hid` too.
+  - [ft5x06](https://github.com/p1ngb4ck/esphome-mipi-display/tree/main/components/ft5x06),
+    [ft63x6](https://github.com/p1ngb4ck/esphome-mipi-display/tree/main/components/ft63x6),
+    [gsl3680](https://github.com/p1ngb4ck/esphome-mipi-display/tree/main/components/gsl3680): touch controller drivers.
+  - [i2c](https://github.com/p1ngb4ck/esphome-mipi-display/tree/main/components/i2c): I2C bus with recovery and pins
+    from the NVS.
 - Branches: [main](https://github.com/p1ngb4ck/esphome-mipi-display/tree/main),
   [pr/ft5x06-firmware-reads](https://github.com/p1ngb4ck/esphome-mipi-display/tree/pr/ft5x06-firmware-reads),
   [pr/ft5x06-vendor-ids](https://github.com/p1ngb4ck/esphome-mipi-display/tree/pr/ft5x06-vendor-ids),
@@ -81,9 +94,21 @@ Use your board's pins and your panel's model. Take these components only from he
   [pr/mipi-dsi-video-mode](https://github.com/p1ngb4ck/esphome-mipi-display/tree/pr/mipi-dsi-video-mode),
   [pr/mipi-dsi-video-mode-only](https://github.com/p1ngb4ck/esphome-mipi-display/tree/pr/mipi-dsi-video-mode-only),
   [pr/mipi-i2c-init-writes](https://github.com/p1ngb4ck/esphome-mipi-display/tree/pr/mipi-i2c-init-writes).
-- Needed repos: [esphome-storage-drivers](https://github.com/p1ngb4ck/esphome-storage-drivers) (`esp_ldo`),
-  [esphome-lvgl](https://github.com/p1ngb4ck/esphome-lvgl) (`lvgl`, the lvgl topic).
-- All topics together: `github://p1ngb4ck/esphome@dev`.
+- Needs, always: nothing for `mipi`, `mipi_dsi`, `display` and `i2c`; for every touchscreen
+  [esphome-hid](https://github.com/p1ngb4ck/esphome-hid) (`hid`).
+- Needs, only with:
+  - `lvgl:` on the display: [esphome-lvgl](https://github.com/p1ngb4ck/esphome-lvgl) (`font`, `image`, `lvgl`), with
+    [esphome-esp32-platform](https://github.com/p1ngb4ck/esphome-esp32-platform) (`esp32`).
+  - the actions `i2c.bus_*`: [esphome-storage-drivers](https://github.com/p1ngb4ck/esphome-storage-drivers)
+    (`preferences`). `esp_ldo` can be ESPHome's own or the one from there.
+  - `boot_image:` of `mipi_dsi`: the ESPHome core of
+    [esphome-package-manager](https://github.com/p1ngb4ck/esphome-package-manager). It works in
+    [p1ngb4ck/esphome](https://github.com/p1ngb4ck/esphome) `dev`, not through `external_components` on a stock
+    ESPHome. Without this option `mipi_dsi` runs on a stock ESPHome.
+- The package system's part of these components is in
+  [esphome-package-manager](https://github.com/p1ngb4ck/esphome-package-manager) (`patches/`).
+- All topics together: install [p1ngb4ck/esphome](https://github.com/p1ngb4ck/esphome) `dev` as the ESPHome:
+  `pip install https://github.com/p1ngb4ck/esphome/archive/dev.zip`.
 
 ---
 
@@ -97,8 +122,8 @@ buffers with a scanout interface that LVGL and video writers draw into directly,
 It takes over [esphome-rpi-7inch-display](https://github.com/p1ngb4ck/esphome-rpi-7inch-display) (the Raspberry Pi
 7" Touch Display v1, model `RPI-7INCH-V1`) and
 [esphome-dfrobot-dfr0550-display](https://github.com/p1ngb4ck/esphome-dfrobot-dfr0550-display) (FT5x06 firmware
-reads, I2C bus recovery); both are superseded by this repository. They still exist with their own, diverged copies
-of `ft5x06` / `mipi_dsi`, and the DFR0550 display model (`mipi_dsi/models/dfrobot.py`) is not on this `main` yet.
+reads, I2C bus recovery, model `DFR0550`); both are superseded by this repository. They still exist with their own,
+diverged copies of `ft5x06` / `mipi_dsi`.
 
 ## Examples
 
@@ -108,10 +133,12 @@ A DSI panel with two frame buffers, LVGL drawing straight into them, and a GSL36
 external_components:
   - source: github://p1ngb4ck/esphome-mipi-display@main
     components: [mipi, mipi_dsi, display, touchscreen, ft5x06, ft63x6, gsl3680, i2c]
-  - source: github://p1ngb4ck/esphome-storage-drivers@main
-    components: [esp_ldo]
+  - source: github://p1ngb4ck/esphome-hid@main
+    components: [hid]
   - source: github://p1ngb4ck/esphome-lvgl@main
-    components: [lvgl]
+    components: [font, image, lvgl]
+  - source: github://p1ngb4ck/esphome-esp32-platform@main
+    components: [esp32]
 
 esp_ldo:
   - channel: 3
@@ -141,13 +168,12 @@ touchscreen:
     reset_pin: GPIO22
 ```
 
-Use your board's pins and your panel's model. `mipi_dsi` depends on `esp_ldo`
-([esphome-storage-drivers](https://github.com/p1ngb4ck/esphome-storage-drivers)) and `psram`.
+Use your board's pins and your panel's model. `mipi_dsi` depends on `esp_ldo` and `psram`.
 
-Needs: take `display`, `mipi`, `mipi_dsi`, `i2c`, `touchscreen`, `ft5x06`, `ft63x6` and `gsl3680` from this
-repository and `lvgl` from the lvgl topic [esphome-lvgl](https://github.com/p1ngb4ck/esphome-lvgl). Other topic repos
-(esphome-esp-video, esphome-browser, esphome-emulator, esphome-remote-desktop, esphome-usb-drivers) carry no copies of
-these components; they name this repository as a dependency.
+Take `display`, `mipi`, `mipi_dsi`, `i2c`, `touchscreen`, `ft5x06`, `ft63x6` and `gsl3680` from this repository and
+`lvgl` from [esphome-lvgl](https://github.com/p1ngb4ck/esphome-lvgl). Other topic repos (esphome-esp-video,
+esphome-browser, esphome-emulator, esphome-remote-desktop, esphome-usb-drivers) carry no copies of these components;
+they name this repository as a dependency.
 
 ## More
 
@@ -156,7 +182,7 @@ video-only bridges and their models, frame buffers and scanout, the touch option
 
 ## Branches
 
-One branch per change; `main` contains every branch. Base: ESPHome `dev` at `994a87176f`.
+One branch per change; `main` contains every branch. Base: ESPHome `dev` at `d09d54a773`.
 
 - `pr/mipi-dsi-link-options` (ESP32-P4): mipi_dsi DSI link options for bridge chips and difficult panels.
 - `pr/mipi-dsi-generic-commands` (ESP32-P4): mipi_dsi generic command mode.
@@ -178,8 +204,7 @@ One branch per change; `main` contains every branch. Base: ESPHome `dev` at `994
 - `pr/ft5x06-vendor-ids` (all): ft5x06: unknown vendor ids.
 - `pr/i2c-bus-recovery-option` (all): i2c `bus_recovery`.
 
-All topics together: `github://p1ngb4ck/esphome@dev`. `external_components` replaces components only; the ESPHome
-core of the build host stays as installed.
+`external_components` replaces components only; the ESPHome core of the build host stays as installed.
 
 ## License
 
@@ -220,4 +245,4 @@ Every branch holds only this topic's components in `components/` (for `external_
 | `pr/mipi-i2c-init-writes` | upstream only |
 
 `pr/gsl3680`, `pr/ft63x6-edt-m06` and `pr/lvgl-color-depth-32` also carry `mipi` / `mipi_dsi` changes that are not
-their own change; they are to be rebased on upstream only.
+their own change.
