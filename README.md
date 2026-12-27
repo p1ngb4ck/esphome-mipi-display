@@ -156,7 +156,7 @@ video-only bridges and their models, frame buffers and scanout, the touch option
 
 ## Branches
 
-One branch per change; `main` contains every branch. Base: ESPHome `dev` at `994a87176f`.
+One branch per change; `main` contains every branch. Base: ESPHome `dev` at `d09d54a773`.
 
 - `pr/mipi-dsi-link-options` (ESP32-P4): mipi_dsi DSI link options for bridge chips and difficult panels.
 - `pr/mipi-dsi-generic-commands` (ESP32-P4): mipi_dsi generic command mode.
