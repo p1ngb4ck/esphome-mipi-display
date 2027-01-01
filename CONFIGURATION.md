@@ -23,7 +23,11 @@ The first steps are in [README.md](README.md).
 `model` can be left out when a [`mipi_dsi_model`](#mipi_dsi_model) entry gives it.
 
 Models added: `RPI-7INCH-V1` (Raspberry Pi 7" Touch Display v1), `DFR0550` (DFRobot 5" display), `ELECROW-P4-7`,
-`ECA20-MHA1-I` (DSI to HDMI bridge), `WAVESHARE-4.3-DSI`. Model files can put I2C register writes into their init sequence
+`ECA20-MHA1-I` (DSI to HDMI bridge), `WAVESHARE-4.3-DSI`, `RPI-5INCH-V2` and `RPI-7INCH-V2` (Raspberry Pi Touch
+Display 2), `LUCKFOX-5INCH-DSI-TOUCHSCREEN`, `BUYDISPLAY-ER-TFT050-10`, `BUYDISPLAY-ER-TFTV050A3-1`, `ELECROW-DSI05379I`,
+`AMELIN-AML070JGI50-07403L`, `OSPTEK-AM200MT460460FLS2` (from a newer ESPHome), `LILYGO-T-DISPLAY-P4-TFT-V1`, and the
+boards `WAVESHARE-ESP32-P4-WIFI6-TOUCH-LCD-7`, `-8`, `-10.1` and `MAKERFABS-P4-7`. Where timings and sequences come from:
+[CREDITS.md](components/mipi_dsi/models/CREDITS.md). Model files can put I2C register writes into their init sequence
 (`i2c_write(address, register, value)` in `esphome/components/mipi`).
 
 ```yaml
@@ -72,6 +76,35 @@ light:
     name: Backlight
 ```
 
+## `i2c_device` output
+
+A `float` output that writes one register of an ESPHome `i2c_device`, for backlights behind a small controller on the
+display connector.
+
+| Option | Default | Description |
+|---|---|---|
+| `register` | required | The register. |
+| `max_value` | `255` | The value at 100 %, 1-255. |
+| `set_bits` | `0` | Bits that are always set. |
+| `power_on` | - | Writes (`register`, `value`) sent in order before the first value. |
+| `i2c_device_id` | the only one | The `i2c_device`. |
+
+The backlight of a Raspberry Pi Touch Display 2:
+
+```yaml
+i2c_device:
+  - id: panel_mcu
+    address: 0x45
+
+output:
+  - platform: i2c_device
+    id: backlight
+    i2c_device_id: panel_mcu
+    register: 0x03
+    max_value: 31
+    set_bits: 0x80
+```
+
 ## LVGL
 
 | Option | Default | Description |
@@ -87,6 +120,7 @@ is off.
 |---|---|---|---|
 | `gsl3680` touchscreen | `interrupt_pin`, `reset_pin` | required | Silead GSL3680 (with its firmware), plus the usual touchscreen and I2C options. |
 | `ft5x06` touchscreen | `firmware_reads` | `false` | Read touches as the controller's firmware reports them (per-touch event status, no setup wait) - DFRobot DFR0550 and similar. |
+| `hi8561` touchscreen | `reset_pin` | - | HI8561 (LilyGO T-Display-P4 TFT); needs `calibration`, the controller does not report the panel's size. |
 | every touchscreen (`ft63x6`) | `edt_read_variant` | `false` | EDT-M06 work-mode reads. |
 | `ft5x06` | - | - | An unknown vendor ID is a warning, not a failure; an invalid touch count is no touch. |
 | `i2c` | `bus_recovery` | on | Recover a stuck bus before use (Arduino and ESP-IDF); `false` leaves it out. |

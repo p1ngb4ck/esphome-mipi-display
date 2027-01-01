@@ -3,7 +3,8 @@
 ## Purpose
 MIPI DSI displays and touch controllers: DSI link options, generic command mode, I2C writes in init sequences,
 video-only bridges (DSI to HDMI), up to three frame buffers with a scanout interface LVGL draws into,
-touch drivers (GSL3680, EDT-M06, FT5x06) and I2C bus recovery. Display models such as the Raspberry Pi 7" v1 live here.
+touch drivers (GSL3680, EDT-M06, FT5x06, HI8561) and I2C bus recovery. Display models such as the Raspberry Pi 7" v1
+live here.
 
 ## How it works
 - `mipi_dsi` drives the ESP32-P4's DSI host: the model's init sequence (DCS, generic commands, I2C writes to a bridge
@@ -12,9 +13,10 @@ touch drivers (GSL3680, EDT-M06, FT5x06) and I2C bus recovery. Display models su
   (scanout interface); the buffers flip at the frame end.
 - `lvgl` (the lvgl topic [esphome-lvgl](https://github.com/p1ngb4ck/esphome-lvgl)) renders straight into those
   frame buffers.
-- The touch drivers (`gsl3680`, `ft5x06`, `ft63x6`) and `i2c` bus recovery work on every chip. A touchscreen is also an
-  input of `hid` (esphome-hid), for components that take touches as input.
-- This repo owns `display`, `mipi`, `mipi_dsi`, `mipi_dsi_model`, `i2c`, `touchscreen`, `ft5x06`, `ft63x6`, `gsl3680`.
+- The touch drivers (`gsl3680`, `ft5x06`, `ft63x6`, `hi8561`) and `i2c` bus recovery work on every chip. A touchscreen is
+  also an input of `hid` (esphome-hid), for components that take touches as input.
+- This repo owns `display`, `mipi`, `mipi_dsi`, `mipi_dsi_model`, `i2c`, `i2c_device`, `touchscreen`, `ft5x06`, `ft63x6`,
+  `gsl3680`, `hi8561`.
 
 ## Quick start
 Chips: ESP32-P4
@@ -57,6 +59,7 @@ Use your board's pins and your panel's model. Take these components only from he
 | [`read_registers`](CONFIGURATION.md#mipi_dsi-display) | `generic` mode: registers read back and logged | `[]` |
 | [`firmware_reads`](CONFIGURATION.md#touch) | ft5x06: touches as the controller's firmware reports them | `false` |
 | [`boot_image`](CONFIGURATION.md#mipi_dsi-display) | a picture with progress while the device starts (needs our core) | - |
+| [`output: i2c_device`](CONFIGURATION.md#i2c_device-output) | a backlight behind a small controller on the I2C bus | - |
 | [`bus_recovery`](CONFIGURATION.md#touch) | i2c: recover a stuck bus before use | on |
 | [`nvs_namespace`](CONFIGURATION.md#i2c-bus-from-the-nvs) | i2c: pins and frequency from the internal NVS | - |
 
@@ -76,7 +79,10 @@ Use your board's pins and your panel's model. Take these components only from he
     the touches to `hid` too.
   - [ft5x06](https://github.com/p1ngb4ck/esphome-mipi-display/tree/main/components/ft5x06),
     [ft63x6](https://github.com/p1ngb4ck/esphome-mipi-display/tree/main/components/ft63x6),
-    [gsl3680](https://github.com/p1ngb4ck/esphome-mipi-display/tree/main/components/gsl3680): touch controller drivers.
+    [gsl3680](https://github.com/p1ngb4ck/esphome-mipi-display/tree/main/components/gsl3680),
+    [hi8561](https://github.com/p1ngb4ck/esphome-mipi-display/tree/main/components/hi8561): touch controller drivers.
+  - [i2c_device](https://github.com/p1ngb4ck/esphome-mipi-display/tree/main/components/i2c_device): ESPHome's plain I2C
+    device with an `output` platform that writes one register ([options](CONFIGURATION.md#i2c_device-output)).
   - [i2c](https://github.com/p1ngb4ck/esphome-mipi-display/tree/main/components/i2c): I2C bus with recovery and pins
     from the NVS.
 - Branches: [main](https://github.com/p1ngb4ck/esphome-mipi-display/tree/main),
@@ -214,12 +220,17 @@ One branch per change; `main` contains every branch. Base: ESPHome `dev` at `d09
   [LICENSE-MIT](LICENSE-MIT).
 - Third-party code keeps its own licence:
   - `gsl3680/`: the GSL3680 firmware and driver parts carry Silead's GPL notice.
+  - `mipi_dsi/models/`: timings and init sequences taken from other projects, named in
+    [CREDITS.md](components/mipi_dsi/models/CREDITS.md) (MIT, Apache-2.0) and at the model itself.
 
 ## Thanks
 
 The GSL3680 driver comes from Konstantin's ([kvj](https://github.com/kvj/esphome)) `jd9365_gsl3680`, which
 reached this repository through [NonaSuomy](https://github.com/NonaSuomy)'s esphomebrew - thank you both. Silead's
-GPL notice stays in its files. Everyone this project builds on:
+GPL notice stays in its files. Six of the DSI panels come from Yasir K. Qureshi's
+[ESP32-P4-DSI-Support-Hub](https://github.com/embenix/ESP32-P4-DSI-Support-Hub), the values of the LilyGO T-Display-P4
+TFT and the register protocol of `hi8561` from LilyGO's [LilyGoLib](https://github.com/Xinyuan-LilyGO/LilyGoLib)
+(Apache-2.0), the lane rate of `MAKERFABS-P4-7` from Makerfabs' board support files. Everyone this project builds on:
 [ATTRIBUTIONS.md](https://github.com/p1ngb4ck/esphome/blob/dev/ATTRIBUTIONS.md).
 
 ## Branch structure
